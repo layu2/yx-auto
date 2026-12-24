@@ -709,8 +709,7 @@ function generateClashConfig(links) {
         yaml += `    xhttp-opts:\n`;
         yaml += `      method: GET\n`;
         yaml += `      mode: auto\n`;
-        yaml += `      path:\n`;
-        yaml += `        - ${JSON.stringify(path)}\n`;
+        yaml += `      path: ${JSON.stringify(path)}\n`;
         if (host) {
             yaml += `      headers:\n`;
             yaml += `        Host: ${JSON.stringify(host)}\n`;
