@@ -282,13 +282,13 @@ function generateLinksFromSource(list, user, workerDomain, disableNonTLS = false
 
         portsToGenerate.forEach(({ port, tls }) => {
             if (tls) {
-                const wsNodeName = `${nodeNameBase}-${port}-WS-TLS`;
+                const wsNodeName = `${nodeNameBase}-${port}-XHTTP-TLS`;
                 const wsParams = new URLSearchParams({ 
                     encryption: 'none', 
                     security: 'tls', 
                     sni: workerDomain, 
                     fp: 'chrome', 
-                    type: 'ws', 
+                    type: 'xhttp', mode: 'auto', 
                     host: workerDomain, 
                     path: wsPath
                 });
@@ -298,11 +298,11 @@ function generateLinksFromSource(list, user, workerDomain, disableNonTLS = false
                 }
                 links.push(`${proto}://${user}@${safeIP}:${port}?${wsParams.toString()}#${encodeURIComponent(wsNodeName)}`);
             } else {
-                const wsNodeName = `${nodeNameBase}-${port}-WS`;
+                const wsNodeName = `${nodeNameBase}-${port}-XHTTP`;
                 const wsParams = new URLSearchParams({
                     encryption: 'none',
                     security: 'none',
-                    type: 'ws',
+                    type: 'xhttp', mode: 'auto',
                     host: workerDomain,
                     path: wsPath
                 });
@@ -354,12 +354,12 @@ async function generateTrojanLinksFromSource(list, user, workerDomain, disableNo
 
         portsToGenerate.forEach(({ port, tls }) => {
             if (tls) {
-                const wsNodeName = `${nodeNameBase}-${port}-Trojan-WS-TLS`;
+                const wsNodeName = `${nodeNameBase}-${port}-Trojan-XHTTP-TLS`;
                 const wsParams = new URLSearchParams({ 
                     security: 'tls', 
                     sni: workerDomain, 
                     fp: 'chrome', 
-                    type: 'ws', 
+                    type: 'xhttp', mode: 'auto', 
                     host: workerDomain, 
                     path: wsPath
                 });
@@ -369,10 +369,10 @@ async function generateTrojanLinksFromSource(list, user, workerDomain, disableNo
                 }
                 links.push(`trojan://${password}@${safeIP}:${port}?${wsParams.toString()}#${encodeURIComponent(wsNodeName)}`);
             } else {
-                const wsNodeName = `${nodeNameBase}-${port}-Trojan-WS`;
+                const wsNodeName = `${nodeNameBase}-${port}-Trojan-XHTTP`;
                 const wsParams = new URLSearchParams({
                     security: 'none',
-                    type: 'ws',
+                    type: 'xhttp', mode: 'auto',
                     host: workerDomain,
                     path: wsPath
                 });
@@ -424,13 +424,14 @@ function generateVMessLinksFromSource(list, user, workerDomain, disableNonTLS = 
         portsToGenerate.forEach(({ port, tls }) => {
             const vmessConfig = {
                 v: "2",
-                ps: tls ? `${nodeNameBase}-${port}-VMess-WS-TLS` : `${nodeNameBase}-${port}-VMess-WS`,
+                ps: tls ? `${nodeNameBase}-${port}-VMess-XHTTP-TLS` : `${nodeNameBase}-${port}-VMess-XHTTP`,
                 add: safeIP,
                 port: port.toString(),
                 id: user,
                 aid: "0",
                 scy: "auto",
-                net: "ws",
+                net: "xhttp",
+                mode: "auto",
                 type: "none",
                 host: workerDomain,
                 path: wsPath,
@@ -468,16 +469,16 @@ function generateLinksFromNewIPs(list, user, workerDomain, customPath = '/', ech
         const port = item.port;
         
         if (CF_HTTPS_PORTS.includes(port)) {
-            const wsNodeName = `${nodeName}-${port}-WS-TLS`;
-            const link = `${proto}://${user}@${item.ip}:${port}?encryption=none&security=tls&sni=${workerDomain}&fp=chrome&type=ws&host=${workerDomain}&path=${wsPath}${echSuffix}#${encodeURIComponent(wsNodeName)}`;
+            const wsNodeName = `${nodeName}-${port}-XHTTP-TLS`;
+            const link = `${proto}://${user}@${item.ip}:${port}?encryption=none&security=tls&sni=${workerDomain}&fp=chrome&type=xhttp&mode=auto&host=${workerDomain}&path=${wsPath}${echSuffix}#${encodeURIComponent(wsNodeName)}`;
             links.push(link);
         } else if (CF_HTTP_PORTS.includes(port)) {
-            const wsNodeName = `${nodeName}-${port}-WS`;
-            const link = `${proto}://${user}@${item.ip}:${port}?encryption=none&security=none&type=ws&host=${workerDomain}&path=${wsPath}#${encodeURIComponent(wsNodeName)}`;
+            const wsNodeName = `${nodeName}-${port}-XHTTP`;
+            const link = `${proto}://${user}@${item.ip}:${port}?encryption=none&security=none&type=xhttp&mode=auto&host=${workerDomain}&path=${wsPath}#${encodeURIComponent(wsNodeName)}`;
             links.push(link);
         } else {
-            const wsNodeName = `${nodeName}-${port}-WS-TLS`;
-            const link = `${proto}://${user}@${item.ip}:${port}?encryption=none&security=tls&sni=${workerDomain}&fp=chrome&type=ws&host=${workerDomain}&path=${wsPath}${echSuffix}#${encodeURIComponent(wsNodeName)}`;
+            const wsNodeName = `${nodeName}-${port}-XHTTP-TLS`;
+            const link = `${proto}://${user}@${item.ip}:${port}?encryption=none&security=tls&sni=${workerDomain}&fp=chrome&type=xhttp&mode=auto&host=${workerDomain}&path=${wsPath}${echSuffix}#${encodeURIComponent(wsNodeName)}`;
             links.push(link);
         }
     });
@@ -635,7 +636,7 @@ async function handleSubscriptionRequest(request, user, customDomain, piu, ipv4E
 
     if (finalLinks.length === 0) {
         const errorRemark = "所有节点获取失败";
-        const errorLink = `vless://00000000-0000-0000-0000-000000000000@127.0.0.1:80?encryption=none&security=none&type=ws&host=error.com&path=%2F#${encodeURIComponent(errorRemark)}`;
+        const errorLink = `vless://00000000-0000-0000-0000-000000000000@127.0.0.1:80?encryption=none&security=none&type=xhttp&mode=auto&host=error.com&path=%2F#${encodeURIComponent(errorRemark)}`;
         finalLinks.push(errorLink);
     }
 
