@@ -671,7 +671,7 @@ async function handleSubscriptionRequest(request, user, customDomain, piu, ipv4E
     });
 }
 
-// 生成Clash配置（简化版，返回YAML格式）
+// 生成Clash配置（XHTTP / Clash Verge Mihomo 兼容，返回YAML格式）
 function generateClashConfig(links) {
     let yaml = 'port: 7890\n';
     yaml += 'socks-port: 7891\n';
@@ -688,37 +688,43 @@ function generateClashConfig(links) {
         const port = link.match(/@[^:]+:(\d+)/)?.[1] || '443';
         const uuid = link.match(/vless:\/\/([^@]+)@/)?.[1] || '';
         const tls = link.includes('security=tls');
-        const path = link.match(/path=([^&#]+)/)?.[1] || '/';
-        const host = link.match(/host=([^&#]+)/)?.[1] || '';
-        const sni = link.match(/sni=([^&#]+)/)?.[1] || '';
+        const path = decodeURIComponent(link.match(/[?&]path=([^&#]+)/)?.[1] || '/');
+        const host = decodeURIComponent(link.match(/[?&]host=([^&#]+)/)?.[1] || '');
+        const sni = decodeURIComponent(link.match(/[?&]sni=([^&#]+)/)?.[1] || '');
         const echParam = link.match(/[?&]ech=([^&#]+)/)?.[1];
         const echDomain = echParam ? decodeURIComponent(echParam).split('+')[0] : '';
         
-        yaml += `  - name: ${name}\n`;
+        yaml += `  - name: ${JSON.stringify(name)}\n`;
         yaml += `    type: vless\n`;
-        yaml += `    server: ${server}\n`;
-        yaml += `    port: ${port}\n`;
-        yaml += `    uuid: ${uuid}\n`;
+        yaml += `    server: ${JSON.stringify(server)}\n`;
+        yaml += `    port: ${Number(port)}\n`;
+        yaml += `    uuid: ${JSON.stringify(uuid)}\n`;
         yaml += `    tls: ${tls}\n`;
-        yaml += `    network: ws\n`;
-        yaml += `    ws-opts:\n`;
-        yaml += `      path: ${path}\n`;
-        yaml += `      headers:\n`;
-        yaml += `        Host: ${host}\n`;
+        yaml += `    udp: true\n`;
         if (sni) {
-            yaml += `    servername: ${sni}\n`;
+            yaml += `    servername: ${JSON.stringify(sni)}\n`;
+        }
+        yaml += `    network: xhttp\n`;
+        yaml += `    xhttp-opts:\n`;
+        yaml += `      method: GET\n`;
+        yaml += `      mode: auto\n`;
+        yaml += `      path:\n`;
+        yaml += `        - ${JSON.stringify(path)}\n`;
+        if (host) {
+            yaml += `      headers:\n`;
+            yaml += `        Host: ${JSON.stringify(host)}\n`;
         }
         if (echDomain) {
             yaml += `    ech-opts:\n`;
             yaml += `      enable: true\n`;
-            yaml += `      query-server-name: ${echDomain}\n`;
+            yaml += `      query-server-name: ${JSON.stringify(echDomain)}\n`;
         }
     });
     
     yaml += '\nproxy-groups:\n';
     yaml += '  - name: PROXY\n';
     yaml += '    type: select\n';
-    yaml += `    proxies: [${proxyNames.map(n => `'${n}'`).join(', ')}]\n`;
+    yaml += `    proxies: [${proxyNames.map(n => JSON.stringify(n)).join(', ')}]\n`;
     yaml += '\nrules:\n';
     yaml += '  - DOMAIN-SUFFIX,local,DIRECT\n';
     yaml += '  - IP-CIDR,127.0.0.0/8,DIRECT\n';
