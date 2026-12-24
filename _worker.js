@@ -706,13 +706,12 @@ function generateClashConfig(links) {
             yaml += `    servername: ${JSON.stringify(sni)}\n`;
         }
         yaml += `    network: xhttp\n`;
+        yaml += `    alpn: [h2]\n`;
+        yaml += `    client-fingerprint: chrome\n`;
         yaml += `    xhttp-opts:\n`;
-        yaml += `      method: GET\n`;
-        yaml += `      mode: auto\n`;
         yaml += `      path: ${JSON.stringify(path)}\n`;
         if (host) {
-            yaml += `      headers:\n`;
-            yaml += `        Host: ${JSON.stringify(host)}\n`;
+            yaml += `      host: ${JSON.stringify(host)}\n`;
         }
         if (echDomain) {
             yaml += `    ech-opts:\n`;
