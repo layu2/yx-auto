@@ -491,7 +491,8 @@ async function handleSubscriptionRequest(request, user, customDomain, piu, ipv4E
     const finalLinks = [];
     const workerDomain = url.hostname;  // workerDomain始终是请求的hostname
     const nodeDomain = customDomain || url.hostname;  // 用户输入的域名用于生成节点时的host/sni
-    const target = url.searchParams.get('target') || 'base64';
+    const ua = request.headers.get('User-Agent') || '';
+    const target = url.searchParams.get('target') || (/(clash|verge|mihomo|stash)/i.test(ua) ? 'clash' : 'base64');
     const wsPath = customPath || '/';
 
     async function addNodesFromList(list) {
